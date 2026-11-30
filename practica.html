@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Series en Juego</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=STIX+Two+Text:ital@0;1&display=swap">
+<style>:root{
+  --bg:#F5F7FA;--surface:#FFFFFF;--fg:#15202B;--muted:#586675;--line:#D9E0E8;--soft:#EDF1F6;
+  --accent:#1D5FBF;--accent-soft:#E8F0FC;--onacc:#FFFFFF;
+  --ok:#1E7A58;--ok-soft:#E3F3EC;--bad:#B4401A;--bad-soft:#FCEFE8;
+  --w1:#1D5FBF;--w2:#C25414;--w3:#1E7A58;--w4:#7447BE;
+  --c1:#1D5FBF;--c2:#D4571F;--c3:#1E7A58;--grid:#E3E8EE;
+  --fd:"Space Grotesk","Inter",system-ui,sans-serif;--fb:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"STIX Two Text","Cambria Math",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1620;--surface:#16212D;--fg:#E8EEF4;--muted:#9DAABA;--line:#2A3846;--soft:#1B2937;
+  --accent:#6EA8FE;--accent-soft:#14233A;--onacc:#0B1420;
+  --ok:#52C79D;--ok-soft:#10261E;--bad:#F0884F;--bad-soft:#2A1C14;
+  --w1:#6EA8FE;--w2:#F0884F;--w3:#52C79D;--w4:#B28CF2;
+  --c1:#6EA8FE;--c2:#F0884F;--c3:#52C79D;--grid:#243240;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1620;--surface:#16212D;--fg:#E8EEF4;--muted:#9DAABA;--line:#2A3846;--soft:#1B2937;
+  --accent:#6EA8FE;--accent-soft:#14233A;--onacc:#0B1420;
+  --ok:#52C79D;--ok-soft:#10261E;--bad:#F0884F;--bad-soft:#2A1C14;
+  --w1:#6EA8FE;--w2:#F0884F;--w3:#52C79D;--w4:#B28CF2;
+  --c1:#6EA8FE;--c2:#F0884F;--c3:#52C79D;--grid:#243240;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--fb);padding-block:18px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:760px;margin-inline:auto}
+h1{font:700 clamp(1.9rem,6vw,2.6rem)/1.05 var(--fd);margin:0}
+h2{font:600 1.45rem/1.2 var(--fd);margin:10px 0 6px;text-wrap:balance}
+h3{font:600 1.05rem/1.3 var(--fd);margin:0}
+p{margin:6px 0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:500;min-height:42px}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.btn.pri:hover:not(:disabled){filter:brightness(1.08);color:var(--onacc)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lead{color:var(--muted);margin:6px 0 14px;max-width:60ch}
+/* progreso */
+.gprog{margin:14px 0 16px}
+.gprog .t{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);margin-bottom:5px}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+/* mapa */
+.world{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--wc);border-radius:12px;padding:14px 16px;margin:14px 0}
+.world h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.world h3 small{font:500 .85rem var(--fb);color:var(--muted)}
+.world .sub{color:var(--muted);font-size:.9rem;margin:2px 0 10px}
+.nodes{display:flex;flex-wrap:wrap;gap:10px 12px}
+.nd{display:flex;flex-direction:column;align-items:center;gap:3px;width:56px}
+.nd button{width:48px;height:48px;border-radius:50%;border:2px solid var(--wc);background:var(--surface);color:var(--wc);font:700 1.05rem var(--fd);display:grid;place-items:center;padding:0}
+.nd button.done{background:var(--wc);color:var(--onacc)}
+.nd button.cur{box-shadow:0 0 0 4px var(--soft)}
+.nd button.lock{border-style:dashed;border-color:var(--line);color:var(--muted);cursor:not-allowed;background:var(--bg)}
+.nd span{font-size:.72rem;color:var(--muted)}
+.nd svg{width:20px;height:20px}
+/* nivel */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.where{color:var(--muted);font-size:.9rem}
+.box{border-radius:10px;padding:12px 15px;margin:12px 0;border:1px solid var(--line);background:var(--surface)}
+.box b.l{display:block;font:600 .95rem var(--fd);margin-bottom:3px}
+.learn{background:var(--accent-soft);border-color:transparent}
+.learn b.l{color:var(--accent)}
+.goal{border-left:4px solid var(--wc)}
+.f{font-family:var(--fm);font-size:1.12rem;font-style:italic;white-space:nowrap}
+.game{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.game[inert]{opacity:.92}
+.q{margin:0 0 10px;font-weight:500}
+.opts{display:grid;gap:8px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.struck{text-decoration:line-through;color:var(--muted);background:var(--soft);cursor:default}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--fg)}
+.fields{display:grid;gap:10px}
+.fld{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fld label{flex:1 1 220px;min-width:0}
+.fld input{width:110px;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-variant-numeric:tabular-nums}
+.fld input.okf{border-color:var(--ok);background:var(--ok-soft)}
+.fld input.badf{border-color:var(--bad);background:var(--bad-soft)}
+.fld .u{color:var(--muted);font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 11px;text-align:left}
+.chip:hover{border-color:var(--accent)}
+.seq{display:grid;gap:6px;margin:8px 0;padding:0;list-style:none}
+.seq li{display:flex;gap:8px;align-items:center}
+.seq .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font:600 .8rem var(--fd)}
+.seq .ph{flex:1;border:1px dashed var(--line);border-radius:10px;padding:8px 11px;color:var(--muted);min-height:40px}
+.seq .fill{flex:1;background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:8px 11px;text-align:left}
+.seq .fill.bad{background:var(--bad-soft);border-color:var(--bad)}
+.seq .fill.good{background:var(--ok-soft);border-color:var(--ok)}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mt .col{display:grid;gap:8px;align-content:start;min-width:0}
+.mt button{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;text-align:left;min-width:0;overflow-wrap:anywhere}
+.mt button.sel{border-color:var(--accent);background:var(--accent-soft)}
+.mt button.paired{background:var(--ok-soft);border-color:var(--ok);cursor:default}
+.mt button.nope{border-color:var(--bad);background:var(--bad-soft)}
+.mt h4{font:600 .85rem var(--fd);margin:0;color:var(--muted)}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 22px;margin-bottom:6px;align-items:center}
+.ctrls label{display:flex;align-items:center;gap:10px;font-size:.92rem;min-width:0}
+.ctrls input[type=range]{flex:1;min-width:80px;accent-color:var(--accent)}
+.ctrls output{font-weight:600;font-variant-numeric:tabular-nums;min-width:3em}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex-wrap:wrap}
+.seg button{background:var(--bg);border:0;border-right:1px solid var(--line);padding:7px 12px;font-size:.9rem}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--onacc)}
+.plot svg{width:100%;height:auto;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin:2px 0}
+.leg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.read{font-size:.92rem;background:var(--bg);border-radius:8px;padding:8px 12px;margin-top:8px;font-variant-numeric:tabular-nums}
+svg .gl{stroke:var(--grid);stroke-width:1}
+svg .ax{stroke:var(--muted);stroke-width:1}
+svg .tk{fill:var(--muted);font:15px var(--fb)}
+.fb{min-height:1px}
+.fb>div{border-radius:10px;padding:10px 14px;margin:8px 0;border:1px solid}
+.fb .bad{background:var(--bad-soft);border-color:var(--bad)}
+.fb .ok{background:var(--ok-soft);border-color:var(--ok)}
+.fb b{font-family:var(--fd)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+ul.ideas{padding-left:1.2em}ul.ideas li{margin:6px 0}
+.big{font:700 clamp(1.5rem,5vw,2rem)/1.15 var(--fd)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:480px){.mt{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
+.plot2 svg{width:100%;height:auto;display:block;margin-top:6px}
+</style>
+<style>.sitenav{display:flex;gap:8px;flex-wrap:wrap;max-width:760px;margin:0 auto 14px}.sitenav a{border:1px solid var(--line);background:var(--surface);color:var(--fg);text-decoration:none;border-radius:99px;padding:6px 14px;font:500 .9rem Inter,system-ui,sans-serif}.sitenav a:hover{border-color:var(--accent);color:var(--accent)}.sitenav a[aria-current=page]{background:var(--accent);border-color:var(--accent);color:var(--onacc,#fff)}</style><nav class="sitenav" aria-label="Navegación del sitio"><a href="index.html">Inicio</a><a href="teoria.html">Teoría</a><a href="practica.html" aria-current="page">Práctica</a></nav><main class="app" id="app"></main>
+<script>
+/* núcleo numérico: azar con semilla, estadísticos y modelos (se usa en el juego y en las pruebas) */
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function noiseArr(seed,n){const r=rng(seed);return Array.from({length:n},()=>gauss(r))}
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const sdev=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+function movavg(y,m){const n=y.length,o=Array(n).fill(null);
+  if(m%2){const h=(m-1)/2;for(let i=h;i<n-h;i++){let s=0;for(let k=-h;k<=h;k++)s+=y[i+k];o[i]=s/m}}
+  else{const h=m/2;for(let i=h;i<n-h;i++){let s=.5*y[i-h]+.5*y[i+h];for(let k=-h+1;k<=h-1;k++)s+=y[i+k];o[i]=s/m}}
+  return o}
+function sesLevels(y,a){const l=[y[0]];for(let t=1;t<y.length;t++)l.push(a*y[t]+(1-a)*l[t-1]);return l}
+function sesMAE(y,a){const l=sesLevels(y,a);let s=0;for(let t=1;t<y.length;t++)s+=Math.abs(y[t]-l[t-1]);return s/(y.length-1)}
+function ar1(phi,e){const y=[e[0]];for(let t=1;t<e.length;t++)y.push(phi*y[t-1]+e[t]);return y}
+function ma1(th,e){const y=[e[0]];for(let t=1;t<e.length;t++)y.push(e[t]+th*e[t-1]);return y}
+function ar2(p1,p2,e){const y=[e[0],e[1]+p1*e[0]];for(let t=2;t<e.length;t++)y.push(p1*y[t-1]+p2*y[t-2]+e[t]);return y}
+function acfAR2(p1,p2,K){const r=[1,p1/(1-p2)];for(let k=2;k<=K;k++)r.push(p1*r[k-1]+p2*r[k-2]);return r.slice(1)}
+/* nivel 1.2 */
+const T12=Array.from({length:48},(_,t)=>t);
+const comp=(b,a)=>T12.map(t=>20+b*t+a*Math.sin(2*Math.PI*t/12));
+const rmse=(x,y)=>Math.sqrt(mean(x.map((v,i)=>(v-y[i])**2)));
+/* nivel 1.3 */
+const N13=noiseArr(21,60);
+const trendSeries=(b,diff)=>{const y=N13.map((e,t)=>10+b*t+e);return diff?y.slice(1).map((v,i)=>v-y[i]):y};
+const halfGap=y=>{const h=Math.floor(y.length/2);return mean(y.slice(h))-mean(y.slice(0,h))};
+/* nivel 1.4 */
+const N14=noiseArr(5,60);
+const growth=(g,mode)=>{const ly=N14.map((e,t)=>Math.log(100)+t*Math.log(1+g)+.04*e);
+  if(mode==='orig')return ly.map(Math.exp);if(mode==='log')return ly;return ly.slice(1).map((v,i)=>v-ly[i])};
+function osc(y){const m=movavg(y,5),r=[];y.forEach((v,i)=>{if(m[i]!=null)r.push(v-m[i])});const h=Math.floor(r.length/2);return[sdev(r.slice(0,h)),sdev(r.slice(h))]}
+/* nivel 2.3 */
+const N23=noiseArr(8,72);
+const T23=Array.from({length:72},(_,t)=>20+.5*t);
+const S23=N23.map((e,t)=>T23[t]+8*Math.sin(2*Math.PI*t/12)+.5*e);
+function maErr(m){const o=movavg(S23,m);const d=[];o.forEach((v,i)=>{if(v!=null)d.push(v-T23[i])});return Math.sqrt(mean(d.map(x=>x*x)))}
+/* nivel 2.5 */
+const N25=noiseArr(3,36);
+const S25=N25.map((e,t)=>(t<18?100:115)+3*e);
+const alphaGrid=Array.from({length:20},(_,i)=>(i+1)*.05);
+const bestAlpha=()=>{let b=alphaGrid[0],m=Infinity;alphaGrid.forEach(a=>{const v=sesMAE(S25,a);if(v<m){m=v;b=a}});return{a:+b.toFixed(2),mae:m}};
+/* nivel 4.2 */
+const R2=(x,y,b)=>{const my=mean(y);let sse=0,sst=0;x.forEach((v,i)=>{sse+=(y[i]-b*v)**2;sst+=(y[i]-my)**2});return 1-sse/sst};
+const lsq=(x,y)=>{let sxy=0,sxx=0;x.forEach((v,i)=>{sxy+=v*y[i];sxx+=v*v});return sxy/sxx};
+/* gráficos SVG hechos a mano */
+const fx=(x,d=2)=>(+x).toFixed(d).replace('.',',').replace('-','−');
+function niceTicks(a,b,n=4){const raw=(b-a)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p,s=(f<1.5?1:f<3?2:f<7?5:10)*p,o=[];
+  for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)o.push(+v.toFixed(10));return o}
+function path(y,X,Y){let d='',pen=false;y.forEach((v,i)=>{if(v==null||!isFinite(v)){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});return d}
+function lineChart(o){
+  const W=600,H=o.h||220,l=54,r=12,t=10,b=24;
+  const all=[];o.series.forEach(s=>s.y.forEach(v=>{if(v!=null&&isFinite(v))all.push(v)}));
+  (o.hlines||[]).forEach(h=>all.push(h.y));
+  let a=o.ymin!=null?o.ymin:Math.min(...all),z=o.ymax!=null?o.ymax:Math.max(...all);
+  if(a===z){a-=1;z+=1}
+  const pad=(z-a)*.06;if(o.ymin==null)a-=pad;if(o.ymax==null)z+=pad;
+  const n=Math.max(...o.series.map(s=>s.y.length));
+  const X=i=>l+i/(n-1)*(W-l-r),Y=v=>t+(1-(v-a)/(z-a))*(H-t-b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">`;
+  niceTicks(a,z,4).forEach(v=>{s+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${l-6}" y="${Y(v)+3.5}" text-anchor="end">${fx(v,Math.abs(v)<10&&v%1?1:0)}</text>`});
+  s+=`<line class="ax" x1="${l}" x2="${W-r}" y1="${H-b}" y2="${H-b}"/>`;
+  for(let k=0;k<=4;k++){const i=Math.round(k*(n-1)/4);s+=`<text class="tk" x="${X(i)}" y="${H-7}" text-anchor="middle">${i+(o.x0||0)}</text>`}
+  (o.vlines||[]).forEach(i=>{s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${t}" y2="${H-b}" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4"/>`});
+  (o.hlines||[]).forEach(h=>{s+=`<line x1="${X(h.x0)}" x2="${X(h.x1)}" y1="${Y(h.y)}" y2="${Y(h.y)}" style="stroke:${h.c};stroke-width:2.2;stroke-dasharray:6 4"/>`});
+  o.series.forEach(se=>{s+=`<path d="${path(se.y,X,Y)}" fill="none" style="stroke:${se.c};stroke-width:${se.w||2};${se.dash?'stroke-dasharray:'+se.dash+';':''}opacity:${se.op||1}" stroke-linejoin="round"/>`});
+  return s+'</svg>'}
+function barChart(o){
+  const W=600,H=o.h||190,l=54,r=12,t=10,b=24,K=o.vals.length,a=o.ymin??-1,z=o.ymax??1;
+  const Y=v=>t+(1-(v-a)/(z-a))*(H-t-b),slot=(W-l-r)/K,X=k=>l+(k-.5)*slot;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">`;
+  niceTicks(a,z,4).forEach(v=>{s+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${l-6}" y="${Y(v)+3.5}" text-anchor="end">${fx(v,1)}</text>`});
+  s+=`<line class="ax" x1="${l}" x2="${W-r}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+  o.vals.forEach((v,i)=>{const k=i+1,y0=Y(0),y1=Y(Math.max(a,Math.min(z,v)));s+=`<rect x="${X(k)-slot*.25}" width="${slot*.5}" y="${Math.min(y0,y1)}" height="${Math.max(1,Math.abs(y1-y0))}" rx="3" style="fill:${o.c||'var(--c2)'}"/><text class="tk" x="${X(k)}" y="${H-7}" text-anchor="middle">${k}</text>`});
+  if(o.band!=null)[o.band,-o.band].forEach(v=>{s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--c1);stroke-width:1.4;stroke-dasharray:5 4"/>`});
+  (o.marks||[]).forEach(m=>{s+=`<circle cx="${X(m.k)}" cy="${Y(m.v)}" r="6" style="fill:var(--surface);stroke:var(--c1);stroke-width:2.5"/>`});
+  return s+'</svg>'}
+function scatterChart(o){
+  const W=600,H=o.h||240,l=54,r=12,t=10,b=24,xs=o.x,ys=o.y;
+  const ax=Math.max(...xs.map(Math.abs))*1.1,ay=Math.max(...ys.map(Math.abs))*1.1;
+  const X=v=>l+(v+ax)/(2*ax)*(W-l-r),Y=v=>t+(1-(v+ay)/(2*ay))*(H-t-b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">`;
+  niceTicks(-ay,ay,4).forEach(v=>{s+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${l-6}" y="${Y(v)+3.5}" text-anchor="end">${fx(v,1)}</text>`});
+  niceTicks(-ax,ax,4).forEach(v=>{s+=`<text class="tk" x="${X(v)}" y="${H-7}" text-anchor="middle">${fx(v,1)}</text>`});
+  s+=`<line class="ax" x1="${X(0)}" x2="${X(0)}" y1="${t}" y2="${H-b}"/><line class="ax" x1="${l}" x2="${W-r}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+  xs.forEach((v,i)=>{const e=ys[i]-o.b*v;s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Y(ys[i])}" y2="${Y(o.b*v)}" style="stroke:var(--c2);stroke-width:1;opacity:.5"/>`});
+  const xl=o.b>0?Math.min(ax,ay/o.b):ax;
+  s+=`<line x1="${X(-xl)}" x2="${X(xl)}" y1="${Y(-xl*o.b)}" y2="${Y(xl*o.b)}" style="stroke:var(--c2);stroke-width:2.6"/>`;
+  xs.forEach((v,i)=>{s+=`<circle cx="${X(v)}" cy="${Y(ys[i])}" r="3.6" style="fill:var(--c1)"/>`});
+  return s+'</svg>'}
+/* ===== utilidades de simuladores ===== */
+const S=(k,label,min,max,step,val,d)=>`<label>${label}<input type="range" data-k="${k}" data-d="${d}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}"><output data-o="${k}">${fx(val,d)}</output></label>`;
+function bindS(box,P,draw){box.querySelectorAll('input[data-k]').forEach(i=>i.addEventListener('input',()=>{P[i.dataset.k]=+i.value;box.querySelector(`[data-o="${i.dataset.k}"]`).textContent=fx(+i.value,+i.dataset.d);draw()}))}
+const SEG=(opts,cur,al)=>`<span class="seg" role="group" aria-label="${al}">${opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${v===cur}">${t}</button>`).join('')}</span>`;
+function bindSeg(box,cb){const bs=[...box.querySelectorAll('.seg button')];bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(b.dataset.v)}))}
+const LEG=a=>`<div class="leg">${a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
+const M=t=>`<span class="f">${t}</span>`;
+
+/* datos fijos de los simuladores */
+const N32=noiseArr(32,80),N34=noiseArr(34,80);
+const TGT12=comp(1,6);
+const BA=bestAlpha(),THR25=BA.mae*1.05;
+const D4={"x": [0.092, -0.059, 0.481, -0.044, 0.027, 0.315, -0.172, -0.11, 0.042, -0.059, -0.228, -0.034, -0.065, 0.124, -0.32, -0.131, 0.231, 0.369, -0.29, 0.132, -0.186, -0.162, -0.165, -0.077, 0.201, 0.145, 0.017, -0.065, 0.006, -0.015], "y": [0.115, -0.127, 0.347, -0.068, -0.009, 0.241, -0.142, 0.005, -0.0, 0.065, -0.229, -0.094, -0.067, 0.101, -0.251, -0.015, 0.253, 0.304, -0.28, 0.068, -0.047, -0.132, -0.268, -0.146, 0.08, 0.188, -0.022, 0.121, 0.037, -0.027]};
+const BETA4=lsq(D4.x,D4.y);
+
+const WORLDS=[
+{n:'Fundamentos de las series',t:'Tema 1',c:'var(--w1)',sum:[
+ 'Predecir es dar un número (puntual), un rango (intervalo) o todas las probabilidades (densidad). El intervalo se ensancha con el horizonte.',
+ 'Una serie mezcla tendencia, estacionalidad y ruido (y a veces ciclo).',
+ 'Estacionaria = media y varianza constantes. Se consigue con la diferencia Δ (quita tendencia) y el logaritmo (estabiliza la varianza).',
+ 'La ACF tiene bandas ±1,96/√T: si la serie es ruido blanco, las barras caen dentro.',
+ 'Tests: ADF (p &lt; 0,05 → estacionaria), t para la media y Ljung-Box para la autocorrelación.']},
+{n:'Descomposición y suavizado',t:'Tema 2',c:'var(--w2)',sum:[
+ 'Aditivo (y = T + S + R) si la estacionalidad es fija; multiplicativo (y = T × S × R) si crece con el nivel. El logaritmo convierte el producto en suma.',
+ 'Antes de comparar se ajusta el calendario (ventas por día), la población o la inflación.',
+ 'Una media móvil con ventana igual al periodo estacional (12) deja la tendencia limpia.',
+ 'SES: nivel ℓ<sub>t</sub> = α·y<sub>t</sub> + (1−α)·ℓ<sub>t−1</sub>; la predicción es una recta plana. α alto reacciona rápido; α bajo es suave.',
+ 'Un modelo se evalúa fuera de muestra con MAE, MAPE o MSFE.']},
+{n:'Modelos AR, MA y ARIMA',t:'Tema 3',c:'var(--w3)',sum:[
+ 'Box-Jenkins: estacionarizar → identificar con ACF/PACF → estimar → diagnosticar residuos → predecir.',
+ 'AR(1): ρ(k) = φ<sup>k</sup>; su predicción vuelve a la media: Ŷ = μ + φ<sup>h</sup>(Y<sub>T</sub> − μ).',
+ 'MA(1): ρ(1) = θ/(1+θ²), ρ(k) = 0 para k ≥ 2, e invertible si |θ| &lt; 1.',
+ 'AR(2): su PACF se corta tras el retardo 2 (en la inflación, φ₁ ≈ 0,8 y φ₂ ≈ −0,25).',
+ 'ARIMA(p,d,q) añade d diferencias; SARIMA añade la parte estacional con s = 12, 4 o 7.']},
+{n:'Regresión dinámica',t:'Tema 4',c:'var(--w4)',sum:[
+ 'Se predice y con otras series x más el patrón de los errores: y = α + βx + e, con e modelado por ARMA.',
+ 'R² mide qué parte de la variación explica la recta; si los errores tienen memoria, MCO puede no ser fiable.',
+ 'Si los residuos en niveles no son estacionarios (R² del 96 % engañoso), se diferencian y y x.',
+ 'Receta: regresión → ¿estacionarios? → estimar todo junto → comprobar → predecir.',
+ 'En los tipos de interés: Δr₃ = 0,794·Δr₁ + a<sub>t</sub> + 0,182·a<sub>t−1</sub>.']}
+];
+
+const LV=[
+/* ===== MUNDO 1 ===== */
+{w:0,title:'Tres formas de predecir',
+ learn:'Predecir es usar lo que ya pasó para decir algo de lo que viene. Con tu factura de la luz puedes decir «pagarás 64 €» (un número), «entre 58 y 70 €» (un rango) o dar la probabilidad de cada importe posible. Son tres respuestas, de menos a más informativa.',
+ goal:'Une cada tipo de predicción con su descripción.',key:'Punto = un número; intervalo = un rango; densidad = todas las probabilidades.',
+ type:'match',pairs:[
+  {t:'Predicción puntual',d:'Un solo número: «mañana habrá 21 °C»',why:'La puntual es la más simple: un único valor, la media condicional.'},
+  {t:'Intervalo de predicción',d:'Un rango con 95 % de confianza: «entre 18 y 24 °C»',why:'El intervalo da un rango de valores probables, no uno solo.'},
+  {t:'Predicción de densidad',d:'Todas las probabilidades: «10 % de 18 °C, 25 % de 20 °C…»',why:'La densidad es la más informativa: describe la probabilidad de cada valor posible.'}]},
+{w:0,title:'Los ingredientes de una serie',
+ learn:'Las ventas de una heladería mezclan ingredientes: suben poco a poco porque el negocio crece (tendencia), se disparan cada verano (estacionalidad) y tienen días buenos y malos sin explicación (ruido). La fórmula es '+M('Y<sub>t</sub> = T<sub>t</sub> + S<sub>t</sub> + ε<sub>t</sub>')+'.',
+ goal:'Mueve los deslizadores hasta que tu serie (naranja) imite a la objetivo (azul): error medio (RMSE) menor que 1,5.',key:'Tendencia = cuánto sube cada mes; estacionalidad = cuánto oscila alrededor de ella.',
+ type:'sim',sol:{b:1,a:6},bad:{b:.5,a:2},
+ build(box){const P={b:.5,a:2};
+  box.innerHTML=`<div class="ctrls">${S('b','Tendencia por mes',0,2,.1,.5,1)}${S('a','Estacionalidad (±)',0,12,1,2,0)}</div>${LEG([['var(--c1)','objetivo'],['var(--c2)','tu serie']])}<div class="plot"></div><div class="read"></div>`;
+  const draw=()=>{const y=comp(P.b,P.a),e=rmse(y,TGT12);
+   box.querySelector('.plot').innerHTML=lineChart({series:[{y:TGT12,c:'var(--c1)',w:2.8},{y,c:'var(--c2)',w:2.2}],label:`Serie objetivo en azul y tu serie en naranja, con tendencia ${fx(P.b,1)} por mes y estacionalidad ±${P.a}`});
+   box.querySelector('.read').innerHTML=`Error medio (RMSE): <b>${fx(e,2)}</b> · objetivo: menos de 1,5`};
+  bindS(box,P,draw);draw();
+  return{check(){const y=comp(P.b,P.a);if(rmse(y,TGT12)<1.5)return{ok:true};
+   if(Math.abs(P.b-1)>.05)return{ok:false,msg:`Mira el final de las curvas: la objetivo acaba en ${fx(TGT12[47],0)} y la tuya en ${fx(y[47],0)}. ${y[47]<TGT12[47]?'Tu tendencia es demasiado floja: súbela.':'Tu tendencia es demasiado fuerte: bájala.'} Las dos parten de 20, así que la pendiente es lo que sube cada mes.`};
+   return{ok:false,msg:`La tendencia ya encaja. Ahora mira cuánto sube y baja la objetivo alrededor de ella (±6): tu estacionalidad de ±${P.a} ${P.a<6?'se queda corta':'se pasa'}.`}}}}},
+{w:0,title:'Quita la tendencia',
+ learn:'Una serie estacionaria se mueve siempre alrededor del mismo nivel. Si sube sin parar, su media cambia con el tiempo y no sirve para predecir. Truco: en vez del valor, mira el cambio respecto al dato anterior, '+M('Δy<sub>t</sub> = y<sub>t</sub> − y<sub>t−1</sub>')+'. Una pendiente se convierte en un nivel constante.',
+ goal:'Con pendiente 1 o más, consigue que la media de la 2.ª mitad se parezca a la de la 1.ª (diferencia menor que 1).',key:'Si la media cambia con el tiempo, la serie no es estacionaria; diferenciar la arregla.',
+ type:'sim',sol:{b:1.5,seg:'1'},bad:{b:1.5,seg:'0'},
+ build(box){const P={b:1.5},st={d:0};
+  box.innerHTML=`<div class="ctrls">${S('b','Pendiente',0,3,.1,1.5,1)}${SEG([['0','Serie original'],['1','Diferenciar (Δ)']],'0','Transformación')}</div><div class="plot"></div><div class="read"></div>`;
+  const draw=()=>{const y=trendSeries(P.b,st.d),h=Math.floor(y.length/2),m1=mean(y.slice(0,h)),m2=mean(y.slice(h));
+   box.querySelector('.plot').innerHTML=lineChart({series:[{y,c:'var(--c1)'}],hlines:[{y:m1,x0:0,x1:h-1,c:'var(--c3)'},{y:m2,x0:h,x1:y.length-1,c:'var(--c2)'}],vlines:[h],label:`Serie ${st.d?'diferenciada':'original'} con las medias de cada mitad`});
+   box.querySelector('.read').innerHTML=`Media 1.ª mitad: <b>${fx(m1,1)}</b> · 2.ª mitad: <b>${fx(m2,1)}</b> · diferencia: <b>${fx(m2-m1,1)}</b>`};
+  bindS(box,P,draw);bindSeg(box,v=>{st.d=+v;draw()});draw();
+  return{check(){if(P.b<1)return{ok:false,msg:'Con tan poca pendiente casi no hay tendencia que quitar. Sube la pendiente a 1 o más y vuelve a probar.'};
+   const g=halfGap(trendSeries(P.b,st.d));if(Math.abs(g)<1)return{ok:true};
+   return{ok:false,msg:`Las medias de las dos mitades difieren en ${fx(g,1)}: la media cambia con el tiempo, así que la serie no es estacionaria. Pulsa «Diferenciar (Δ)»: resta cada dato al anterior y la pendiente pasa a ser un nivel constante.`}}}}},
+{w:0,title:'Cuando la oscilación crece',
+ learn:'Si el negocio crece, las oscilaciones también: un 4 % son 4 € cuando vendes 100, pero 40 € cuando vendes 1.000. El logaritmo convierte los porcentajes en cantidades fijas y estabiliza la varianza; el logaritmo seguido de Δ da la tasa de crecimiento: '+M('log y<sub>t</sub> − log y<sub>t−1</sub>')+'.',
+ goal:'Elige la transformación con la que la oscilación sea igual al principio y al final (cociente 2.ª/1.ª entre 0,7 y 1,5).',key:'Varianza creciente → logaritmo; tendencia → diferencia; las dos → Δ del logaritmo.',
+ type:'sim',sol:{g:5,seg:'log'},bad:{g:5,seg:'orig'},
+ build(box){const P={g:5},st={m:'orig'};
+  box.innerHTML=`<div class="ctrls">${S('g','Crecimiento por periodo (%)',2,8,1,5,0)}${SEG([['orig','Original'],['log','Logaritmo'],['dlog','Δ logaritmo']],'orig','Transformación')}</div><div class="plot"></div><div class="read"></div>`;
+  const cur=()=>growth(P.g/100,st.m);
+  const draw=()=>{const y=cur(),[a,b]=osc(y),d=st.m==='orig'?1:3;
+   box.querySelector('.plot').innerHTML=lineChart({series:[{y,c:'var(--c1)'}],vlines:[Math.floor(y.length/2)],label:`Serie ${st.m==='orig'?'original':st.m==='log'?'en logaritmos':'diferenciada en logaritmos'} con crecimiento del ${P.g} %`});
+   box.querySelector('.read').innerHTML=`Oscilación 1.ª mitad: <b>${fx(a,d)}</b> · 2.ª mitad: <b>${fx(b,d)}</b> · cociente: <b>${fx(b/a,2)}</b>`};
+  bindS(box,P,draw);bindSeg(box,v=>{st.m=v;draw()});draw();
+  return{check(){const[a,b]=osc(cur()),q=b/a;if(q>=.7&&q<=1.5)return{ok:true};
+   return{ok:false,msg:`La oscilación de la 2.ª mitad es ${fx(q,1)} veces la de la 1.ª: crece con el nivel (un 4 % de 100 es 4, pero de 1.000 es 40). Prueba una transformación que convierta los porcentajes en cantidades fijas.`}}}}},
+{w:0,title:'Las bandas de la ACF',
+ learn:'La ACF mide cuánto se parece el dato de hoy al de hace 1, 2, 3 días. Si la serie es ruido blanco (sin patrón), casi todas las barras caen dentro de unas bandas: '+M('±1,96/√T')+', con T el número de datos. Más datos, bandas más estrechas.',
+ goal:'Calcula el valor de las bandas para T = 100 datos.',key:'Bandas = 1,96/√T. Una barra fuera de ellas indica autocorrelación.',
+ type:'calc',q:'Con una serie de <b>T = 100</b> datos, ¿cuánto vale el límite superior de las bandas, 1,96/√T?',
+ fields:[{l:'Límite superior de la banda',a:.196,tol:.002}],steps:['√100 = 10','1,96 / 10 = 0,196']},
+{w:0,title:'Diagnóstico de la serie 5',
+ learn:'El ruido blanco es como lanzar un dado tras otro: media 0 y ningún patrón. Se comprueba con tests: t para la media, ADF para estacionariedad (p &lt; 0,05 → estacionaria) y Ljung-Box para la autocorrelación. Un estadístico enorme o un p-valor pequeño en Ljung-Box avisa de que hay patrón.',
+ goal:'Lee los resultados de la serie 5 y elige la conclusión correcta.',key:'No estacionaria + autocorrelación → transformar (por ejemplo, diferenciar) antes de modelar.',
+ type:'mc',q:'Resultados de la serie 5: media −5,23 (t = −17,95); ADF: p = 0,58; Shapiro p ≈ 7·10⁻⁵; Ljung-Box Q = 2353,9; Ljung-Box de los cuadrados Q² = 2014,9. ¿Qué concluyes?',
+ opts:[
+  {t:'No es estacionaria ni ruido blanco: hay que transformarla (por ejemplo, diferenciarla) antes de modelarla.',ok:true},
+  {t:'Es ruido blanco porque la media (−5,23) es un número pequeño.',why:'El test t da −17,95: la media es claramente distinta de 0. Un ruido blanco debe tener media 0.'},
+  {t:'Es estacionaria porque el ADF da p = 0,58, que es mayor que 0,05.',why:'Es al revés: con p = 0,58 no se rechaza H0 (la serie no es estacionaria). Solo p &lt; 0,05 indicaría estacionariedad.'},
+  {t:'Solo falla la normalidad (Shapiro); lo demás está bien.',why:'Q = 2353,9 indica autocorrelación fuerte y Q² = 2014,9 varianza no constante: falla mucho más que la normalidad.'}]},
+
+/* ===== MUNDO 2 ===== */
+{w:1,title:'Suma o producto',
+ learn:'Descomponer es separar tendencia, estacionalidad y residuo. Si cada verano vendes siempre +400 helados, los ingredientes se suman (aditivo: '+M('y = T + S + R')+'). Si vendes un 30 % más que la media y el negocio crece, el pico de verano también crece: se multiplican ('+M('y = T × S × R')+').',
+ goal:'Elige la descomposición adecuada para esta heladería.',key:'Estacionalidad que crece con el nivel → multiplicativo (con logaritmos pasa a suma).',
+ type:'mc',q:'En una heladería, cada verano se vende un 30 % más que la media, y como el negocio crece, el pico de verano también es cada año más grande. ¿Qué descomposición usas?',
+ opts:[
+  {t:'Multiplicativa: y = T × S × R.',ok:true},
+  {t:'Aditiva: y = T + S + R, porque siempre hay verano.',why:'La aditiva supone un pico fijo (por ejemplo, +400 helados). Aquí el pico crece con el negocio.'},
+  {t:'Ninguna: sin ruido blanco no se puede descomponer.',why:'Descomponer no exige ruido blanco: justo separa el residuo de lo demás.'},
+  {t:'Aditiva, pero quitando antes la tendencia con una media móvil de 3 meses.',why:'Una ventana de 3 meses no abarca el ciclo anual y no cambia el tipo de relación: el efecto sigue siendo proporcional.'}]},
+{w:1,title:'Peras con peras',
+ learn:'Febrero vende menos que enero, pero quizá solo porque tiene tres días menos. Antes de buscar patrones se ajusta el calendario: se divide entre el número de días y se comparan ventas por día. Lo mismo se hace con la población (per cápita) y con la inflación (euros constantes).',
+ goal:'Calcula las ventas por día de una tienda: enero 3.100 € (31 días) y febrero 2.900 € (28 días).',key:'Dividir entre los días del mes: a veces el mes «peor» es en realidad el mejor.',
+ type:'calc',q:'Una tienda vende <b>3.100 €</b> en enero (31 días) y <b>2.900 €</b> en febrero (28 días). Calcula las ventas medias por día de cada mes (redondea a 1 decimal).',
+ fields:[{l:'Enero (€ por día)',a:100,tol:.1},{l:'Febrero (€ por día)',a:103.57,tol:.1}],
+ steps:['Enero: 3.100 / 31 = 100','Febrero: 2.900 / 28 = 103,57 (≈ 103,6)','Febrero vendió más por día, aunque el total sea menor']},
+{w:1,title:'Media móvil y tendencia',
+ learn:'Para ver la tendencia hay que difuminar las subidas y bajadas pequeñas: para cada fecha se promedian los datos cercanos (media móvil). Si la ventana abarca justo un ciclo (12 meses), contiene cada mes una vez y la estacionalidad se cancela.',
+ goal:'Elige la ventana que deja la tendencia limpia: error menor que 0,3 respecto a la tendencia verdadera (línea punteada).',key:'Ventana = periodo estacional (12) → la estacionalidad se cancela.',
+ type:'sim',sol:{m:12},bad:{m:3},
+ build(box){const P={m:3};
+  box.innerHTML=`<div class="ctrls">${S('m','Ventana (meses)',2,24,1,3,0)}</div>${LEG([['var(--c1)','serie'],['var(--c2)','media móvil'],['var(--muted)','tendencia verdadera']])}<div class="plot"></div><div class="read"></div>`;
+  const draw=()=>{const o=movavg(S23,P.m),e=maErr(P.m);
+   box.querySelector('.plot').innerHTML=lineChart({series:[{y:S23,c:'var(--c1)',op:.55,w:1.6},{y:T23,c:'var(--muted)',dash:'4 4',w:1.6},{y:o,c:'var(--c2)',w:2.6}],label:`Serie mensual, tendencia verdadera y media móvil de ${P.m} meses`});
+   box.querySelector('.read').innerHTML=`Error frente a la tendencia: <b>${fx(e,2)}</b> · objetivo: menos de 0,3`};
+  bindS(box,P,draw);draw();
+  return{check(){const e=maErr(P.m);if(e<.3)return{ok:true};
+   return{ok:false,msg:`Con una ventana de ${P.m} meses queda un error de ${fx(e,2)}: la ventana no abarca un número exacto de ciclos de 12 meses, y parte de las ondas estacionales se cuela en la media móvil. Prueba con la ventana que cubra justo un año.`}}}}},
+{w:1,title:'Suavizado a mano',
+ learn:'El suavizado exponencial simple (SES) predice con un nivel que se actualiza con cada dato: '+M('ℓ<sub>t</sub> = α·y<sub>t</sub> + (1−α)·ℓ<sub>t−1</sub>')+'. Es una media que da más peso a lo reciente. La predicción a cualquier horizonte es el último nivel ℓ<sub>T</sub>: una recta plana.',
+ goal:'Con α = 0,5 y ℓ₁ = y₁ = 10, calcula los niveles para los datos 10, 14, 12, 16 y la predicción a 3 pasos.',key:'SES: nivel nuevo = α·dato + (1−α)·nivel anterior; predicción plana.',
+ type:'calc',q:'Datos: y₁ = 10, y₂ = 14, y₃ = 12, y₄ = 16. Con <b>α = 0,5</b> y ℓ₁ = y₁ = 10, calcula los niveles y la predicción.',
+ fields:[{l:'ℓ₂',a:12,tol:.02},{l:'ℓ₃',a:12,tol:.02},{l:'ℓ₄',a:14,tol:.02},{l:'Predicción a 3 pasos (Ŷ<sub>T+3</sub>)',a:14,tol:.02}],
+ steps:['ℓ₂ = 0,5·14 + 0,5·10 = 12','ℓ₃ = 0,5·12 + 0,5·12 = 12','ℓ₄ = 0,5·16 + 0,5·12 = 14','Predicción: siempre el último nivel, ℓ₄ = 14, a cualquier horizonte']},
+{w:1,title:'El botón α',
+ learn:'α es el único botón del SES. Con α alto (cerca de 1) casi copias el último dato: reaccionas rápido pero te agitas con el ruido. Con α bajo casi no te mueves de la media histórica: eres suave, pero tardas en reaccionar. El mejor α equilibra las dos cosas.',
+ goal:`Encuentra un α cuyo error medio (MAE) de predicción a un paso sea menor que ${fx(THR25,2)}.`,key:'α alto = reactivo y nervioso; α bajo = suave y lento. Se busca el equilibrio.',
+ type:'sim',sol:{alpha:BA.a},bad:{alpha:1},
+ build(box){const P={alpha:.1};
+  box.innerHTML=`<div class="ctrls">${S('alpha','α',.05,1,.05,.1,2)}</div>${LEG([['var(--c1)','datos'],['var(--c2)','predicción a un paso']])}<div class="plot"></div><div class="read"></div>`;
+  const draw=()=>{const l=sesLevels(S25,P.alpha),f=[null,...l.slice(0,-1)],e=sesMAE(S25,P.alpha);
+   box.querySelector('.plot').innerHTML=lineChart({series:[{y:S25,c:'var(--c1)',op:.7,w:1.8},{y:f,c:'var(--c2)',w:2.6}],label:`Datos y predicción a un paso del suavizado exponencial con alfa ${fx(P.alpha,2)}`});
+   box.querySelector('.read').innerHTML=`Error medio (MAE): <b>${fx(e,2)}</b> · objetivo: menos de ${fx(THR25,2)}`};
+  bindS(box,P,draw);draw();
+  return{check(){const e=sesMAE(S25,P.alpha);if(e<THR25)return{ok:true};
+   return{ok:false,msg:P.alpha<BA.a?`Con α = ${fx(P.alpha,2)} el nivel reacciona despacio: tras el salto del periodo 18 tarda mucho en subir (MAE ${fx(e,2)}). Sube α.`:`Con α = ${fx(P.alpha,2)} copias casi cada dato y te agitas con el ruido (MAE ${fx(e,2)}). Baja α.`}}}}},
+{w:1,title:'Medir el error',
+ learn:'Un examen con las preguntas ya vistas no demuestra nada. Con las predicciones pasa igual: se esconden los últimos datos, se predice y se compara (fuera de muestra). Con el error '+M('e<sub>t</sub> = y<sub>t</sub> − ŷ<sub>t</sub>')+': MAE = media de |e|, MAPE = media de |e/y|·100 y MSFE = media de e².',
+ goal:'Calcula MAE, MAPE y MSFE con los datos de la tabla (redondea a 2 decimales).',key:'MSFE eleva al cuadrado: un error grande pesa mucho más que en el MAE.',
+ type:'calc',q:'Valores reales: 100, 110, 120. Predicciones: 98, 113, 115. Los errores son e = 2, −3 y 5.',
+ fields:[{l:'MAE',a:10/3,tol:.02},{l:'MAPE (%)',a:2.9646,tol:.02},{l:'MSFE',a:38/3,tol:.02}],
+ steps:['MAE = (2 + 3 + 5) / 3 = 3,33','MAPE = (2/100 + 3/110 + 5/120) / 3 · 100 = 2,96 %','MSFE = (4 + 9 + 25) / 3 = 12,67']},
+
+/* ===== MUNDO 3 ===== */
+{w:2,title:'La receta Box-Jenkins',
+ learn:'Es como ir al médico: primero se prepara al paciente, luego se diagnostica, se aplica el tratamiento y se comprueba que haya funcionado. Si los residuos aún tienen patrón, se vuelve atrás y se prueba otro modelo.',
+ goal:'Ordena los cinco pasos de la metodología Box-Jenkins.',key:'Se termina cuando lo que queda (los residuos) es ruido blanco.',
+ type:'order',q:'Coloca los pasos en el orden correcto:',
+ steps:['Estacionarizar la serie (ADF para decidir las diferencias)','Identificar p y q con la ACF y la PACF','Estimar el modelo por máxima verosimilitud','Diagnosticar: los residuos deben ser ruido blanco','Predecir con el modelo elegido'],
+ why:['Lo primero es preparar la serie: sin estacionariedad no se puede modelar.','Con la serie ya estacionaria, la ACF y la PACF sugieren el modelo (p y q).','Una vez elegido el modelo, se estiman sus coeficientes.','Antes de usarlo, se comprueba que los residuos no tengan patrón (Ljung-Box).','Solo cuando el modelo supera el diagnóstico se usa para predecir.']},
+{w:2,title:'AR(1): hoy se parece a ayer',
+ learn:'En un AR(1) el valor de hoy es una fracción φ del de ayer más una sorpresa nueva: '+M('Y<sub>t</sub> = φ·Y<sub>t−1</sub> + ε<sub>t</sub>')+'. Con φ grande la serie tiene mucha memoria; con φ negativo zigzaguea. Su ACF teórica es '+M('ρ(k) = φ<sup>k</sup>')+'.',
+ goal:'Pon φ para que la autocorrelación en el retardo 2 sea 0,25 y la serie no zigzaguee.',key:'En un AR(1), la ACF cae como φ, φ², φ³…',
+ type:'sim',sol:{phi:.5},bad:{phi:.9},
+ build(box){const P={phi:.2};
+  box.innerHTML=`<div class="ctrls">${S('phi','φ',-.95,.95,.05,.2,2)}</div><div class="plot"></div><div class="plot2"></div><div class="read"></div>`;
+  const draw=()=>{const y=ar1(P.phi,N32),v=Array.from({length:10},(_,i)=>Math.pow(P.phi,i+1));
+   box.querySelector('.plot').innerHTML=lineChart({series:[{y,c:'var(--c1)'}],h:170,label:`Serie AR(1) con phi ${fx(P.phi,2)}`});
+   box.querySelector('.plot2').innerHTML=barChart({vals:v,h:170,marks:[{k:2,v:.25}],label:`ACF teórica del AR(1) con phi ${fx(P.phi,2)}; el círculo marca el objetivo 0,25 en el retardo 2`});
+   box.querySelector('.read').innerHTML=`ρ(2) = φ² = <b>${fx(P.phi*P.phi,3)}</b> · objetivo: 0,25 (círculo azul en el retardo 2)`};
+  bindS(box,P,draw);draw();
+  return{check(){const r=P.phi*P.phi;if(P.phi>0&&Math.abs(r-.25)<.03)return{ok:true};
+   if(P.phi<0)return{ok:false,msg:`Con φ negativo la serie zigzaguea (un día alto, otro bajo). Aunque ρ(2) = φ² salga positivo, el objetivo pide una serie sin zigzag: usa φ positivo.`};
+   return{ok:false,msg:`Con φ = ${fx(P.phi,2)} sale ρ(2) = φ² = ${fx(r,3)}, y buscas 0,25. ¿Qué número multiplicado por sí mismo da 0,25? ${r>.25?'El tuyo es demasiado grande: baja φ.':'El tuyo se queda corto: sube φ.'}`}}}}},
+{w:2,title:'Predecir con un AR(1)',
+ learn:'La predicción de un AR(1) parte del último dato y se acerca a la media poco a poco, como una goma elástica estirada que vuelve a su sitio: '+M('Ŷ<sub>T+h</sub> = μ + φ<sup>h</sup>(Y<sub>T</sub> − μ)')+', con '+M('μ = c/(1−φ)')+'.',
+ goal:'Con c = 2, φ = 0,8 y Y<sub>T</sub> = 15, calcula μ y las predicciones a 1, 2 y 3 pasos.',key:'La memoria se pierde: φ<sup>h</sup> encoge la distancia a la media con cada paso.',
+ type:'calc',q:'Un AR(1) con <b>c = 2</b>, <b>φ = 0,8</b> y último dato <b>Y<sub>T</sub> = 15</b>. Calcula:',
+ fields:[{l:'Media μ',a:10,tol:.02},{l:'Predicción a 1 paso',a:14,tol:.02},{l:'Predicción a 2 pasos',a:13.2,tol:.02},{l:'Predicción a 3 pasos',a:12.56,tol:.02}],
+ steps:['μ = c / (1 − φ) = 2 / 0,2 = 10','Distancia a la media: 15 − 10 = 5','h = 1: 10 + 0,8·5 = 14','h = 2: 10 + 0,8²·5 = 10 + 0,64·5 = 13,2','h = 3: 10 + 0,8³·5 = 10 + 0,512·5 = 12,56']},
+{w:2,title:'MA(1): el eco de la sorpresa',
+ learn:'En un MA(1) el valor de hoy es la sorpresa de hoy más una parte θ de la de ayer: '+M('Y<sub>t</sub> = ε<sub>t</sub> + θ·ε<sub>t−1</sub>')+'. El eco dura un periodo: una huelga sorpresa afecta a las ventas de hoy y un poco a las de mañana. Su ACF vale '+M('ρ(1) = θ/(1+θ²)')+' y es 0 desde el retardo 2. Debe cumplirse |θ| &lt; 1 (invertibilidad).',
+ goal:'Consigue ρ(1) = 0,4 con un modelo invertible (|θ| &lt; 1).',key:'MA(1): solo el retardo 1 es distinto de 0, y se exige |θ| &lt; 1.',
+ type:'sim',sol:{theta:.5},bad:{theta:2},
+ build(box){const P={theta:.2};
+  box.innerHTML=`<div class="ctrls">${S('theta','θ',-2,2,.1,.2,1)}</div><div class="plot"></div><div class="plot2"></div><div class="read"></div>`;
+  const r1=t=>t/(1+t*t);
+  const draw=()=>{const y=ma1(P.theta,N34),v=[r1(P.theta),...Array(9).fill(0)];
+   box.querySelector('.plot').innerHTML=lineChart({series:[{y,c:'var(--c1)'}],h:170,label:`Serie MA(1) con theta ${fx(P.theta,1)}`});
+   box.querySelector('.plot2').innerHTML=barChart({vals:v,h:170,ymin:-.6,ymax:.6,marks:[{k:1,v:.4}],label:`ACF teórica del MA(1) con theta ${fx(P.theta,1)}; el círculo marca el objetivo 0,4 en el retardo 1`});
+   box.querySelector('.read').innerHTML=`ρ(1) = θ/(1+θ²) = <b>${fx(r1(P.theta),3)}</b> · invertible (|θ| &lt; 1): <b>${Math.abs(P.theta)<1?'sí':'no'}</b>`};
+  bindS(box,P,draw);draw();
+  return{check(){const r=r1(P.theta),near=Math.abs(r-.4)<.02;
+   if(near&&Math.abs(P.theta)<1)return{ok:true};
+   if(near)return{ok:false,msg:`Con θ = ${fx(P.theta,1)} la ACF sale bien, pero ese modelo no es invertible: se exige |θ| &lt; 1. Existe otro θ con el mismo ρ(1) que sí cumple la condición.`};
+   return{ok:false,msg:`Con θ = ${fx(P.theta,1)} sale ρ(1) = θ/(1+θ²) = ${fx(r,3)} y buscas 0,4. ${r<.4?'Tu eco es demasiado débil: sube θ (sin llegar a 1).':'Tu eco es demasiado fuerte: baja θ.'}`}}}}},
+{w:2,title:'AR(2): la inflación',
+ learn:'Un AR(2) añade un segundo retardo: '+M('Y<sub>t</sub> = c + φ₁Y<sub>t−1</sub> + φ₂Y<sub>t−2</sub> + ε<sub>t</sub>')+'. Su ACF decae y su PACF se corta tras el retardo 2. Es el modelo de la inflación de EE. UU. del notebook, donde la ACF muestral vale 0,64 y 0,26 en los retardos 1 y 2. La ACF teórica sale de '+M('ρ(1) = φ₁/(1−φ₂)')+' y '+M('ρ(2) = φ₁·ρ(1) + φ₂')+'.',
+ goal:'Ajusta φ₁ y φ₂ para que tu ACF (barras naranjas) toque los dos círculos azules (0,64 y 0,26) con un modelo estacionario.',key:'Dos retardos, dos coeficientes: con ρ(1) y ρ(2) se puede deducir φ₁ y φ₂.',
+ type:'sim',sol:{p1:.8,p2:-.25},bad:{p1:0,p2:0},
+ build(box){const P={p1:0,p2:0};
+  box.innerHTML=`<div class="ctrls">${S('p1','φ₁',-1,1,.05,0,2)}${S('p2','φ₂',-.9,.5,.05,0,2)}</div><div class="plot"></div><div class="read"></div>`;
+  const stat=()=>P.p1+P.p2<1&&P.p2-P.p1<1&&Math.abs(P.p2)<1;
+  const draw=()=>{const r=acfAR2(P.p1,P.p2,6);
+   box.querySelector('.plot').innerHTML=barChart({vals:r,marks:[{k:1,v:.64},{k:2,v:.26}],label:`ACF teórica del AR(2) con phi1 ${fx(P.p1,2)} y phi2 ${fx(P.p2,2)}; los círculos marcan 0,64 y 0,26`});
+   box.querySelector('.read').innerHTML=`ρ(1) = <b>${fx(r[0],2)}</b> (objetivo 0,64) · ρ(2) = <b>${fx(r[1],2)}</b> (objetivo 0,26) · estacionario: <b>${stat()?'sí':'no'}</b>`};
+  bindS(box,P,draw);draw();
+  return{check(){if(!stat())return{ok:false,msg:'Ese AR(2) no es estacionario (debe cumplirse φ₁+φ₂ &lt; 1, φ₂−φ₁ &lt; 1 y |φ₂| &lt; 1): la serie no volvería a su media.'};
+   const r=acfAR2(P.p1,P.p2,2);if(Math.abs(r[0]-.64)<.03&&Math.abs(r[1]-.26)<.03)return{ok:true};
+   return{ok:false,msg:`Tu ρ(1) = ${fx(r[0],2)} (objetivo 0,64) y tu ρ(2) = ${fx(r[1],2)} (objetivo 0,26). Primero ajusta φ₁ hasta que ρ(1) = φ₁/(1−φ₂) toque 0,64; después mueve φ₂ hasta que ρ(2) = φ₁·ρ(1) + φ₂ toque 0,26 (y vuelve a retocar φ₁ si hace falta).`}}}}},
+{w:2,title:'Letras y periodos',
+ learn:'ARIMA(p,d,q) tiene p retardos AR, d diferencias y q retardos MA. SARIMA añade lo mismo con retardos de s periodos, donde s es lo que tarda en repetirse el patrón: un año en datos mensuales o trimestrales, una semana en datos diarios.',
+ goal:'Une cada elemento con su significado.',key:'ARIMA(1,0,0) = AR(1); ARIMA(0,1,0) = paseo aleatorio; s = 12, 4 o 7 según los datos.',
+ type:'match',pairs:[
+  {t:'ARIMA(1,0,0)',d:'Un AR(1), sin diferencias',why:'p = 1, d = 0, q = 0: solo hay parte AR de orden 1.'},
+  {t:'ARIMA(0,1,0)',d:'Un paseo aleatorio',why:'Una diferencia y nada más: la serie diferenciada es ruido blanco.'},
+  {t:'La d de ARIMA(p,d,q)',d:'Número de diferencias que quitan la tendencia',why:'La d cuenta cuántas veces se diferencia la serie.'},
+  {t:'Datos mensuales',d:'s = 12 (mirar a hace un año)',why:'12 meses hacen un año.'},
+  {t:'Datos trimestrales',d:'s = 4 (mirar a hace un año)',why:'4 trimestres hacen un año.'},
+  {t:'Datos diarios',d:'s = 7 (mirar a hace una semana)',why:'En datos diarios el patrón típico es semanal.'}]},
+
+/* ===== MUNDO 4 ===== */
+{w:3,title:'Otra serie ayuda',
+ learn:'El consumo eléctrico de mañana se explica mejor si, además de su pasado, sabes qué temperatura hará. La regresión dinámica junta dos fuentes de información: otras series (x) y el patrón del error que dejan. '+M('y<sub>t</sub> = α + β·x<sub>t</sub> + e<sub>t</sub>')+', con e<sub>t</sub> modelado con ARMA.',
+ goal:'Elige el modelo que combina el pasado de la serie con otra serie explicativa.',key:'Regresión dinámica = regresión con otras series + errores modelados con ARMA/SARIMA.',
+ type:'mc',q:'Quieres predecir el consumo de electricidad de mañana y conoces la temperatura prevista. ¿Qué modelo usa las dos fuentes de información?',
+ opts:[
+  {t:'Una regresión dinámica: regresión sobre la temperatura con errores ARMA.',ok:true},
+  {t:'Un ARIMA(1,1,0), que usa solo el pasado del consumo.',why:'El ARIMA solo usa el pasado de la propia serie; no incorpora la temperatura.'},
+  {t:'El suavizado exponencial simple.',why:'El SES usa solo el último nivel de la propia serie y no admite otras variables.'},
+  {t:'Una media móvil de 12 meses.',why:'La media móvil sirve para ver la tendencia; no explica y con otra serie.'}]},
+{w:3,title:'La mejor recta',
+ learn:'La regresión busca la pendiente β que deja los puntos lo más cerca posible de la recta. R² dice qué parte de la variación explica (0 = nada, 1 = todo). Cada punto es un cambio semanal de los tipos a 1 año (eje x) y a 3 años (eje y); la recta pasa por el origen: '+M('c<sub>3</sub> = β·c<sub>1</sub>')+'.',
+ goal:'Mueve β hasta que R² supere 0,82.',key:'MCO elige la β que deja el error más pequeño; R² sube hasta un máximo y luego baja.',
+ type:'sim',sol:{b:.79},bad:{b:.3},
+ build(box){const P={b:.3};
+  box.innerHTML=`<div class="ctrls">${S('b','β',0,1.5,.01,.3,2)}</div>${LEG([['var(--c1)','datos'],['var(--c2)','tu recta y sus errores']])}<div class="plot"></div><div class="read"></div>`;
+  const draw=()=>{const r=R2(D4.x,D4.y,P.b);
+   box.querySelector('.plot').innerHTML=scatterChart({x:D4.x,y:D4.y,b:P.b,label:`Nube de puntos de cambios de tipos de interés y recta con pendiente ${fx(P.b,2)}`});
+   box.querySelector('.read').innerHTML=`R² = <b>${fx(r*100,1)} %</b> · objetivo: más de 82 %`};
+  bindS(box,P,draw);draw();
+  return{check(){const r=R2(D4.x,D4.y,P.b);if(r>.82)return{ok:true};
+   return{ok:false,msg:`Con β = ${fx(P.b,2)} sale R² = ${fx(r*100,1)} % y necesitas más de 82 %. ${P.b<BETA4?'Tu recta queda más plana que la nube de puntos: súbela.':'Tu recta queda más empinada que la nube: bájala.'}`}}}}},
+{w:3,title:'El 96 % que engaña',
+ learn:'La regresión normal (MCO) supone que cada error es una sorpresa nueva. Si los errores arrastran los del periodo anterior, las estimaciones pueden no ser fiables. En el ejemplo de los tipos de interés, en niveles sale R² = 96,49 %, pero los residuos no son estacionarios: ese 96 % no vale.',
+ goal:'Decide qué hacer cuando los residuos de la regresión en niveles no son estacionarios.',key:'Residuos no estacionarios → diferenciar y y x (R² honesto: 82,5 %).',
+ type:'mc',q:'Regresas el tipo a 3 años sobre el de 1 año en niveles: R² = 96,49 %, pero los residuos no son estacionarios (el ADF pide una diferencia). ¿Qué haces?',
+ opts:[
+  {t:'Diferenciar las dos series y volver a hacer la regresión con las variaciones.',ok:true},
+  {t:'Fiarme del 96,49 %: un R² tan alto prueba que el modelo es bueno.',why:'Con residuos no estacionarios (sin cointegración) el R² alto no es de fiar: la relación puede ser espuria.'},
+  {t:'Quitar la variable explicativa y quedarme con la media.',why:'Las variaciones de los dos tipos sí están relacionadas (correlación 0,91); lo que falla es trabajar en niveles.'},
+  {t:'Añadir más variables explicativas hasta que el R² llegue al 100 %.',why:'Más variables no arreglan que los residuos sean no estacionarios.'}]},
+{w:3,title:'La receta en cinco pasos',
+ learn:'Se empieza con una regresión normal, se mira si lo que sobra tiene patrón y, si lo tiene, se modela. Al final se estima todo junto (regresión y errores a la vez) y se comprueba que los residuos sean ruido blanco.',
+ goal:'Ordena los cinco pasos de la regresión dinámica.',key:'Regresión → ¿estacionarios? → estimar junto → comprobar → predecir.',
+ type:'order',q:'Coloca los pasos en el orden correcto:',
+ steps:['Regresión con las series originales; mirar si los residuos tienen correlación','¿Residuos estacionarios? Sí: identificar un SARMA; no: diferenciar y y x','Estimar juntos la regresión y los errores (máxima verosimilitud)','Comprobar si hay mejoras posibles','Predecir cuando los residuos sean ruido blanco'],
+ why:['Se empieza siempre con una regresión normal sobre las series originales.','Después se mira si los residuos son estacionarios: de eso depende si hay que diferenciar.','Con la estructura del error decidida, se estima todo a la vez.','Se comprueba el resultado antes de darlo por bueno.','Solo con residuos ruido blanco se pasa a predecir.']},
+{w:3,title:'Un error con memoria',
+ learn:'En los residuos de la regresión de las variaciones aparece una barra en el retardo 1 de la ACF: señal de un MA(1), '+M('e<sub>t</sub> = a<sub>t</sub> + θ·a<sub>t−1</sub>')+', con '+M('ρ(1) = θ/(1+θ²)')+'. Con T = 2467 datos, las bandas valen ±1,96/√2467 ≈ ±0,04.',
+ goal:'Pon θ para que la barra del retardo 1 mida alrededor de 0,17 (como en los datos reales, donde θ ≈ 0,18).',key:'Una barra en el retardo 1 fuera de las bandas → errores MA(1) en la regresión.',
+ type:'sim',sol:{theta:.18},bad:{theta:0},
+ build(box){const P={theta:0},band=1.96/Math.sqrt(2467),r1=t=>t/(1+t*t);
+  box.innerHTML=`<div class="ctrls">${S('theta','θ del error',-.9,.9,.01,0,2)}</div><div class="plot"></div><div class="read"></div>`;
+  const draw=()=>{const v=[r1(P.theta),...Array(7).fill(0)];
+   box.querySelector('.plot').innerHTML=barChart({vals:v,band,ymin:-.5,ymax:.5,label:`ACF de los residuos con theta ${fx(P.theta,2)} y bandas de más y menos 0,04`});
+   box.querySelector('.read').innerHTML=`ρ(1) = <b>${fx(r1(P.theta),3)}</b> · bandas ±0,04 → la barra queda <b>${Math.abs(r1(P.theta))>band?'fuera':'dentro'}</b> · objetivo: entre 0,154 y 0,194`};
+  bindS(box,P,draw);draw();
+  return{check(){const r=r1(P.theta);if(r>=.154&&r<=.194)return{ok:true};
+   if(Math.abs(P.theta)<.005)return{ok:false,msg:'Con θ = 0 el error es ruido blanco: la ACF queda dentro de las bandas. Los residuos reales tienen una barra clara en el retardo 1, así que necesitas memoria en el error: sube θ.'};
+   return{ok:false,msg:`Con θ = ${fx(P.theta,2)} la barra mide ${fx(r,3)}; los datos reales tienen unos 0,17. ${r<.154?'Sube θ.':'Baja θ.'}`}}}}},
+{w:3,title:'La ecuación final',
+ learn:'El modelo está escrito con variaciones. Para volver a los tipos de interés se deshacen las diferencias: el tipo de hoy es el de la semana pasada más lo que ha cambiado. '+M('r<sub>3,t</sub> = r<sub>3,t−1</sub> + 0,794·(r<sub>1,t</sub> − r<sub>1,t−1</sub>) + a<sub>t</sub> + 0,182·a<sub>t−1</sub>')+'.',
+ goal:'Calcula la predicción de r₃ para la próxima semana con los datos de la tabla (a<sub>t</sub> se toma como 0).',key:'Su propio pasado + el cambio de otra serie + la parte del error que arrastra.',
+ type:'calc',q:'La semana pasada: <b>r<sub>3,t−1</sub> = 5,00</b>. El tipo a 1 año pasa de <b>4,00</b> a <b>4,50</b>. El error de la semana pasada fue <b>a<sub>t−1</sub> = 0,10</b>. Calcula (3 decimales):',
+ fields:[{l:'Efecto del cambio en r₁: 0,794·(4,50 − 4,00)',a:.397,tol:.005},{l:'Efecto del error pasado: 0,182·0,10',a:.0182,tol:.003},{l:'Predicción de r<sub>3,t</sub>',a:5.4152,tol:.005}],
+ steps:['Cambio de r₁ = 4,50 − 4,00 = 0,50 → 0,794·0,50 = 0,397','Error pasado: 0,182·0,10 = 0,0182','r<sub>3,t</sub> = 5,00 + 0,397 + 0,0182 = 5,4152 ≈ 5,415']}
+];
+LV.forEach((l,i)=>{l.i=i;const w=LV.filter(x=>x.w===l.w);l.n=w.indexOf(l)+1;l.id=(l.w+1)+'.'+l.n});
+/* ===== motor del juego ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const KEY='series-en-juego-v1';
+let mem={done:{}},route={name:'map'},flash='';
+function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if(o&&o.done&&typeof o.done==='object')mem=o}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+const byId={};LV.forEach(l=>byId[l.id]=l);
+const isDone=l=>mem.done[l.id]!=null;
+const unlocked=l=>l.i===0||isDone(LV[l.i-1]);
+const nDone=()=>LV.filter(isDone).length;
+const nextPending=()=>LV.find(l=>!isDone(l));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function go(r){route=r;render();try{window.scrollTo(0,0)}catch(e){}}
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+/* ---------- mapa ---------- */
+function mapView(app){
+  const nd=nDone(),np=nextPending();
+  app.innerHTML=`<h1>Series en Juego</h1>
+  <p class="lead">Aprende series temporales desde cero, jugando. Un mundo por tema; cada nivel se desbloquea al superar el anterior.</p>
+  ${flash?`<div class="box" role="status" style="border-color:var(--ok)">${flash}</div>`:''}
+  <div class="gprog"><div class="t"><span>Progreso global</span><span id="gcount">${nd} de ${LV.length} niveles</span></div>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${LV.length}" aria-valuenow="${nd}" aria-label="Progreso global"><i style="width:${nd/LV.length*100}%"></i></div></div>
+  <div class="row"><button class="btn pri" id="cont">${nd===0?'Empezar':np?'Continuar':'Ver felicitación'}</button>
+  <button class="btn" id="rev" ${nd?'':'disabled'}>Repaso rápido</button>
+  <button class="btn" id="reset">Borrar progreso</button></div><div id="conf"></div>
+  <div id="worlds">${WORLDS.map((w,wi)=>{const ls=LV.filter(l=>l.w===wi),d=ls.filter(isDone).length;
+   return `<section class="world" style="--wc:${w.c}"><h3><span>Mundo ${wi+1} · ${w.n}</span><small>${w.t} · ${d}/${ls.length}</small></h3>
+   <div class="nodes">${ls.map(l=>{const dn=isDone(l),un=unlocked(l),cur=un&&!dn;
+    const cls=dn?'done':cur?'cur':'lock';
+    const lab=dn?`Nivel ${l.id}: ${l.title}, superado. Pulsa para repetirlo`:un?`Nivel ${l.id}: ${l.title}, disponible`:`Nivel ${l.id}, bloqueado`;
+    return `<div class="nd"><button type="button" class="${cls}" data-id="${l.id}" aria-label="${lab}" ${un?'':'disabled'}>${dn?'✓':un?l.n:LOCK}</button><span>${l.id}</span></div>`}).join('')}</div></section>`}).join('')}</div>`;
+  flash='';
+  app.querySelectorAll('.nd button:not(:disabled)').forEach(b=>b.onclick=()=>go({name:'level',id:b.dataset.id}));
+  $('#cont').onclick=()=>np?go({name:'level',id:np.id}):go({name:'final'});
+  $('#rev').onclick=startReview;
+  $('#reset').onclick=()=>{$('#conf').innerHTML=`<div class="box" role="alertdialog" aria-label="Confirmar borrado"><b class="l">¿Borrar todo el progreso?</b><p>Se perderán los niveles superados. No se puede deshacer.</p><div class="actions"><button class="btn" id="yes">Sí, borrar</button><button class="btn" id="no">Cancelar</button></div></div>`;
+    $('#yes').onclick=()=>{mem={done:{}};save();flash='Progreso borrado. ¡Vuelta a empezar!';render()};$('#no').onclick=()=>{$('#conf').innerHTML=''};$('#no').focus()};
+}
+function startReview(){const d=LV.filter(isDone);if(!d.length)return;const q=shuffle(d).slice(0,5).map(l=>l.id);go({name:'level',id:q[0],review:{q,i:0}})}
+
+/* ---------- nivel ---------- */
+const BUILD={
+ mc(box,lv,api){box.innerHTML=`<p class="q">${lv.q}</p><div class="opts"></div>`;const o=box.querySelector('.opts');
+  shuffle(lv.opts).forEach(x=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=x.t;
+   b.onclick=()=>{if(x.ok){b.classList.add('right');api.attempt(true)}else{b.classList.add('struck');b.disabled=true;b.setAttribute('aria-label','Opción descartada: '+b.textContent);api.attempt(false,x.why)}};o.appendChild(b)});return{}},
+ calc(box,lv,api){box.innerHTML=`<p class="q">${lv.q}</p><div class="fields">${lv.fields.map((f,i)=>`<div class="fld"><label for="f${i}">${f.l}</label><input id="f${i}" inputmode="decimal" autocomplete="off"><span class="u">${f.u||''}</span></div>`).join('')}</div><p class="read">Puedes escribir la coma o el punto decimal.</p>`;
+  return{check(){const bad=[];lv.fields.forEach((f,i)=>{const inp=box.querySelector('#f'+i),v=parseFloat(String(inp.value).replace(',','.')),ok=isFinite(v)&&Math.abs(v-f.a)<=f.tol;inp.classList.toggle('okf',ok);inp.classList.toggle('badf',!ok);if(!ok)bad.push(i)});
+   if(!bad.length)return{ok:true};
+   return{ok:false,msg:`${bad.length===lv.fields.length?'Ninguna cifra coincide.':'Alguna cifra no coincide (en rojo).'} Así se hace la cuenta:<ul>${lv.steps.map(s=>`<li>${s}</li>`).join('')}</ul>`}}}},
+ order(box,lv,api){const n=lv.steps.length;let seq=[],mark=null;const pool=shuffle([...Array(n).keys()]);
+  box.innerHTML=`<p class="q">${lv.q}</p><ol class="seq"></ol><p class="q" style="margin-top:12px">Pasos disponibles (pulsa para colocar en el siguiente hueco):</p><div class="chips"></div>`;
+  const ol=box.querySelector('.seq'),ch=box.querySelector('.chips');
+  const draw=()=>{ol.innerHTML='';for(let i=0;i<n;i++){const li=document.createElement('li');li.innerHTML=`<span class="n">${i+1}</span>`;
+    if(seq[i]!=null){const b=document.createElement('button');b.type='button';b.className='fill'+(mark!=null?(i<mark?' good':i===mark?' bad':''):'');b.textContent=lv.steps[seq[i]];b.setAttribute('aria-label',`Paso ${i+1}: ${lv.steps[seq[i]]}. Pulsa para quitarlo`);b.onclick=()=>{seq.splice(i,1);mark=null;draw()};li.appendChild(b)}
+    else{const d=document.createElement('div');d.className='ph';d.textContent='Hueco vacío';li.appendChild(d)}ol.appendChild(li)}
+   ch.innerHTML='';pool.filter(k=>!seq.includes(k)).forEach(k=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=lv.steps[k];b.onclick=()=>{seq.push(k);mark=null;draw()};ch.appendChild(b)})};
+  draw();
+  return{check(){if(seq.length<n)return{ok:false,msg:`Aún te faltan ${n-seq.length} paso${n-seq.length>1?'s':''} por colocar.`};
+   let f=seq.findIndex((k,i)=>k!==i);if(f<0)return{ok:true};mark=f;draw();
+   return{ok:false,msg:`Empiezas a fallar en el paso ${f+1}. ${lv.why[f]}`}}}},
+ match(box,lv,api){const n=lv.pairs.length;let rights;do{rights=shuffle([...Array(n).keys()])}while(n>1&&rights.every((v,i)=>v===i));let sel=null;const pd=new Set();let nope=null;
+  box.innerHTML=`<p class="q">Pulsa un término y después su descripción.</p><div class="mt"><div class="col" id="cl"><h4>Término</h4></div><div class="col" id="cr"><h4>Descripción</h4></div></div>`;const cl=box.querySelector('#cl'),cr=box.querySelector('#cr');
+  const draw=()=>{cl.querySelectorAll('button').forEach(b=>b.remove());cr.querySelectorAll('button').forEach(b=>b.remove());
+   for(let r=0;r<n;r++){const L=document.createElement('button');L.type='button';L.innerHTML=lv.pairs[r].t;L.className=pd.has(r)?'paired':sel===r?'sel':'';L.disabled=pd.has(r);L.dataset.side='t';
+    L.onclick=()=>{sel=r;nope=null;draw()};
+    const j=rights[r],R=document.createElement('button');R.type='button';R.innerHTML=lv.pairs[j].d;R.className=pd.has(j)?'paired':nope===j?'nope':'';R.disabled=pd.has(j);R.dataset.side='d';
+    R.onclick=()=>{if(sel==null){api.note('Primero pulsa un término de la lista de términos.');return}
+     if(j===sel){pd.add(j);sel=null;nope=null;draw();if(pd.size===n)api.attempt(true);else api.note('¡Pareja correcta!')}
+     else{const w=lv.pairs[sel];nope=j;draw();api.attempt(false,`«${lv.pairs[j].d}» no corresponde a «${w.t}». ${w.why}`);sel=null}};
+    cl.appendChild(L);cr.appendChild(R)}};
+  draw();return{}}
+};
+function levelView(app,r){
+  const lv=byId[r.id],ws=LV.filter(l=>l.w===lv.w),W=WORLDS[lv.w];let att=0;
+  app.innerHTML=`<div class="top"><button class="btn" id="back">← Mapa</button><span class="where">${r.review?`Repaso ${r.review.i+1} de ${r.review.q.length} · `:''}Mundo ${lv.w+1} · Nivel ${lv.n} de ${ws.length}</span></div>
+  <div style="--wc:${W.c}"><h2>${lv.id} · ${lv.title}</h2>
+  <div class="box learn"><b class="l">Antes de jugar</b><p>${lv.learn}</p></div>
+  <div class="box goal"><b class="l">Objetivo</b><p>${lv.goal}</p></div></div>
+  <div class="game" id="game"></div>
+  <div class="fb" id="fb" role="status" aria-live="polite"></div>
+  <div class="actions"><button class="btn pri" id="check" hidden>Comprobar</button><button class="btn pri" id="next" hidden></button><button class="btn" id="again" hidden>Repetir nivel</button></div>`;
+  $('#back').onclick=()=>go({name:'map'});
+  const game=$('#game'),fb=$('#fb'),chk=$('#check'),nx=$('#next'),ag=$('#again');
+  const api={
+   note(m){fb.innerHTML=`<div class="ok">${m}</div>`},
+   attempt(ok,msg){att++;if(ok)return win();fb.innerHTML=`<div class="bad"><b>Todavía no.</b> ${msg}</div>`}};
+  function win(){game.setAttribute('inert','');chk.hidden=true;
+   if(!r.review&&(mem.done[lv.id]==null||att<mem.done[lv.id])){mem.done[lv.id]=att;save()}
+   fb.innerHTML=`<div class="ok"><b>¡Superado${att===1?' a la primera':' en el intento '+att}!</b> Idea clave: ${lv.key}</div>`;
+   nx.hidden=false;ag.hidden=false;
+   if(r.review){const last=r.review.i>=r.review.q.length-1;nx.textContent=last?'Terminar repaso':'Siguiente del repaso';
+    nx.onclick=()=>last?(flash='Repaso completado. ¡Bien hecho!',go({name:'map'})):go({name:'level',id:r.review.q[r.review.i+1],review:{q:r.review.q,i:r.review.i+1}})}
+   else if(lv.n===ws.length){nx.textContent='Ver resumen del mundo';nx.onclick=()=>go({name:'summary',w:lv.w})}
+   else{nx.textContent='Siguiente nivel';nx.onclick=()=>go({name:'level',id:LV[lv.i+1].id})}
+   nx.focus()}
+  ag.onclick=()=>go(r);
+  const g=BUILD[lv.type]===undefined?lv.build(game,api):BUILD[lv.type](game,lv,api);
+  game.dataset.type=lv.type;
+  if(g&&g.check){chk.hidden=false;chk.onclick=()=>{const res=g.check();api.attempt(res.ok,res.msg)}}
+  window.GAME.sim=g;
+}
+function summaryView(app,wi){const W=WORLDS[wi],last=wi===WORLDS.length-1;
+  app.innerHTML=`<div style="--wc:${W.c}"><div class="box goal"><p class="big">Mundo ${wi+1} completado</p><p>${W.n} (${W.t})</p></div>
+  <h2>Lo que ya sabes de este mundo</h2><ul class="ideas">${W.sum.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+  <div class="actions"><button class="btn pri" id="nw">${last?'Ver felicitación':'Ir al mundo '+(wi+2)}</button><button class="btn" id="mp">Volver al mapa</button></div>`;
+  $('#nw').onclick=()=>last?go({name:'final'}):go({name:'level',id:LV.find(l=>l.w===wi+1).id});$('#mp').onclick=()=>go({name:'map'})}
+function finalView(app){const all=nDone()===LV.length;
+  app.innerHTML=all?`<h1>¡Enhorabuena!</h1><p class="lead">Has superado los ${LV.length} niveles de los cuatro mundos: fundamentos, descomposición y suavizado, modelos AR/MA/ARIMA y regresión dinámica.</p>
+  <div class="box learn"><b class="l">Qué sigue</b><p>Usa el repaso rápido para que se te quede. Cuando se añadan temas nuevos al temario, aparecerán más mundos.</p></div>
+  <div class="actions"><button class="btn pri" id="rv">Repaso rápido</button><button class="btn" id="mp">Volver al mapa</button></div>`
+  :`<h1>Aún quedan niveles</h1><p class="lead">Supera todos los niveles para ver la felicitación final.</p><div class="actions"><button class="btn pri" id="mp">Volver al mapa</button></div>`;
+  if(all)$('#rv').onclick=startReview;$('#mp').onclick=()=>go({name:'map'})}
+function render(){const app=$('#app');
+  if(route.name==='level'){const lv=byId[route.id];if(!lv||!unlocked(lv)){route={name:'map'};return mapView(app)}return levelView(app,route)}
+  if(route.name==='summary')return summaryView(app,route.w);
+  if(route.name==='final')return finalView(app);
+  mapView(app)}
+window.GAME={LV,WORLDS,get mem(){return mem},get route(){return route},go,sim:null};
+load();render();
+
+</script>
+
+</body>
+</html>
