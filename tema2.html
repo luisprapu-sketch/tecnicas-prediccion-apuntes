@@ -112,9 +112,30 @@ svg .mut{opacity:.45}
 .trl{font-size:.8rem;color:var(--muted);margin-top:8px}
 input[type=number]{width:84px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:no-preference){button.g{transition:background .15s}}
+
+/* casos prácticos */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:8px}
+.case{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.case h4{font:600 1rem var(--fd);margin:0}
+.case .sub{font-size:.8rem;color:var(--muted)}
+.case svg.sp{width:100%;height:64px;display:block}
+.case .sl{font-size:.75rem;color:var(--muted);margin-top:-2px}
+.case p{margin:0;font-size:.9rem}
+.case .do{border-top:1px solid var(--line);padding-top:6px;font-size:.88rem}
+.case .do b{font-family:var(--fd)}
+.case dl{margin:0;font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.case dt{color:var(--muted)}.case dd{margin:0;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 .72rem var(--fd);padding:2px 9px;border-radius:99px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+td.ok,td.bad{text-align:center;font:600 .78rem var(--fd);white-space:nowrap}
+td.ok{color:var(--good)}td.bad{color:var(--warm)}
+.tw table.mx{min-width:560px}
+
+.quiz{display:grid;gap:14px}.qq{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.qq p{margin:0 0 10px;font-weight:600}.qo{display:block;width:100%;text-align:left;font:500 .92rem var(--fb);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.qo:hover{border-color:var(--accent)}.qo.ok{background:var(--good-soft);border-color:var(--good)}.qo.ko{background:var(--warm-soft);border-color:var(--warm)}
+.qx{margin:8px 0 0;font-size:.9rem;color:var(--muted)}.qs{font:600 1rem var(--fd)}
 </style>
-</head>
-<body>
 <div class="wrap">
 <header>
 <div class="kick">Técnicas de Predicción · Tema 2</div>
@@ -123,7 +144,7 @@ input[type=number]{width:84px;font:inherit;padding:4px 6px;border:1px solid var(
 <div class="box how"><span class="lbl">Cómo usar esta página</span>
 <p>Pulsa las palabras con subrayado punteado (<button type="button" class="g" data-k="stl">STL</button>, <button type="button" class="g" data-k="ses">SES</button>, <button type="button" class="g" data-k="mae">MAE</button>…) para ver su definición. Los controles deslizantes y las casillas editables aparecen solo donde te ayudan a entender algo.</p></div>
 <nav class="toc" aria-label="Secciones">
-<a href="#s1">1 Descomposición</a><a href="#s2">2 Ajustes previos</a><a href="#s3">3 Media móvil y STL</a><a href="#s4">4 Suavizado simple</a><a href="#s5">5 Familia ETS</a><a href="#s6">6 Medir el error</a><a href="#s7">7 Elegir modelo</a><a href="#s8">8 Python</a>
+<a href="#s1">1 Descomposición</a><a href="#s2">2 Ajustes previos</a><a href="#s3">3 Media móvil y STL</a><a href="#s4">4 Suavizado simple</a><a href="#s5">5 Familia ETS</a><a href="#s6">6 Medir el error</a><a href="#s7">7 Elegir modelo</a><a href="#s8">8 Python</a><a href="#sq">Test rápido</a>
 </nav>
 </header>
 
@@ -275,6 +296,12 @@ m = SimpleExpSmoothing(y).fit(smoothing_level=0.3, optimized=False)
 m.forecast(5)          # predicción a 5 pasos (recta plana)</pre>
 </section>
 
+<section class="sec" id="sq">
+<h2>Test rápido</h2>
+<p>Cinco preguntas para comprobar que has entendido el tema. Pulsa una respuesta y verás la explicación.</p>
+<div class="quiz" id="quiz"></div>
+</section>
+
 </div>
 <script>
 const $=(s,r=document)=>r.querySelector(s);
@@ -328,6 +355,14 @@ function initGloss(G){
   document.addEventListener('click',ev=>{const b=ev.target.closest('button.g');if(b){open(b);return}if(!ev.target.closest('#pop'))close()});
   document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
 }
+
+function quiz(id,Q){const el=document.getElementById(id);let ok=0,done=0;
+ const sc=document.createElement('div');sc.className='qs';sc.textContent='Aciertos: 0 de '+Q.length;
+ Q.forEach(q=>{const d=document.createElement('div');d.className='qq';const p=document.createElement('p');p.textContent=q[0];d.appendChild(p);
+  const ex=document.createElement('p');ex.className='qx';ex.hidden=true;ex.textContent=q[3];let fin=false;
+  q[1].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='qo';b.textContent=t;
+   b.onclick=()=>{if(fin)return;fin=true;done++;const bs=d.querySelectorAll('.qo');bs[q[2]].classList.add('ok');if(i===q[2])ok++;else b.classList.add('ko');ex.hidden=false;sc.textContent='Aciertos: '+ok+' de '+Q.length+(done===Q.length?' · fin del test':'')};d.appendChild(b)});
+  d.appendChild(ex);el.appendChild(d)});el.appendChild(sc)}
 const GLOSS={
 prediccion:["Predicción puntual","Un único número como respuesta. Ej.: «mañana habrá 21 °C»."],
 intervalo:["Intervalo de predicción","Un rango en el que esperamos que caiga el valor futuro con cierta confianza (normalmente 95 %). Ej.: «entre 18 y 24 °C»."],
@@ -392,6 +427,9 @@ consistente:["Estimador consistente","Estimador que se acerca al valor verdadero
 cointegracion:["Cointegración","Dos series no estacionarias que se mueven juntas a largo plazo: su combinación (los residuos de la regresión) sí es estacionaria. Si los residuos no lo son, no hay equilibrio a largo plazo entre ellas."],
 r2:["Coeficiente de determinación R²","Porcentaje de la variación de y que explica la regresión. 83 % significa que el modelo recoge el 83 % de lo que se mueve y."],
 exogena:["Variable explicativa (exógena)","Otra serie, distinta de la que quieres predecir, que ayuda a explicarla. Ej.: la temperatura para predecir el consumo de electricidad."],
+swn:["Ruido blanco estricto (SWN)","Ruido blanco cuyos valores además son independientes entre sí (no solo incorrelados). Se comprueba mirando también los cuadrados de la serie."],
+gwn:["Ruido blanco gaussiano (GWN)","Ruido blanco estricto cuyos valores siguen una normal. Se comprueba con Shapiro-Wilk."],
+nolineal:["Modelo no lineal","Modelo para cuando la serie ya es ruido blanco (no hay estructura lineal) pero sus cuadrados sí tienen patrón, es decir, la varianza cambia con el tiempo."],
 desvest:["Varianza","Mide cuánto se aleja la serie de su media (la desviación típica es su raíz cuadrada)."]
 };
 
@@ -425,6 +463,6 @@ initGloss(GLOSS);
   $('#r6').innerHTML=`MAE = <b>${(a/n).toFixed(2)}</b> · MAPE = <b>${(100*p/n).toFixed(2)} %</b> · MSFE = <b>${(s/n).toFixed(2)}</b>`};
  for(let i=0;i<real.length;i++){$('#re'+i).addEventListener('input',run);$('#pr'+i).addEventListener('input',run)}run()})();
 
+quiz("quiz",[["Las oscilaciones estacionales crecen cuando crece el nivel. ¿Qué descomposición usas?", ["Aditiva", "Multiplicativa (o aditiva tras logaritmo)", "Ninguna"], 1, "Si el pico crece con el nivel el efecto es proporcional: producto. Con logaritmos se vuelve suma."], ["Enero: 3.100 € (31 días). Febrero: 2.900 € (28 días). ¿Qué mes fue mejor por día?", ["Enero (100 €/día)", "Febrero (≈103,6 €/día)", "Igual"], 1, "Ajuste de calendario: dividir entre los días. 2.900/28 ≈ 103,57 > 100."], ["En el SES, ¿qué hace un α cercano a 1?", ["Casi copia el último dato: reacciona rápido", "Suaviza mucho", "Predice la media histórica"], 0, "α alto da mucho peso al dato más reciente. α bajo, mucha suavidad."], ["¿Cómo es la predicción del SES a distintos horizontes h?", ["Recta plana: ℓ_T para todo h", "Una tendencia creciente", "Oscila con estacionalidad"], 0, "El SES no tiene tendencia ni estacionalidad: predice siempre el último nivel."], ["Un solo error enorme, ¿qué medida se dispara más?", ["MAE", "MAPE", "MSFE"], 2, "El MSFE eleva el error al cuadrado, así que castiga mucho más los errores grandes."]]);
+
 </script>
-</body>
-</html>
